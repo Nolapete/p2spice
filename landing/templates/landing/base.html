@@ -1,30 +1,68 @@
-{% load static %}
+{% load static django_htmx %}
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8" />
-        <title>
-            {% block title %}P2's Spice Company{% endblock %}
-        </title>
-        <link href="https://fonts.googleapis.com/css?family=Fontdiner+Swanky"
-              rel="stylesheet" />
-        <link rel="stylesheet" href="{% static 'css/landing.css' %}" />
-    </head>
-    <body>
-        <div class="header-links">
-            {% if user.is_authenticated %}
-                <span>Hello, {{ user.get_username }}!</span>
-                <a href="{% url 'logout' %}">Log Out</a>
-            {% else %}
-                <a href="{% url 'login' %}?next={{ request.path }}">Log In</a>
-            {% endif %}
-            <a href="{% url 'landing:view_cart_on_home' %}">View Cart ({{ cart.get_total_items }})</a>
-            |
-            <a href="{% url 'landing:home' %}">Continue Shopping</a>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}P2's Spice Company{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fontdiner+Swanky&display=swap');
+        .font-swanky { font-family: 'Fontdiner Swanky', cursive; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-orange-50 min-h-screen">
+    <!-- Simple Responsive Header -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 shadow-lg border-b border-amber-100">
+        <nav class="container mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <!-- Compact Logo -->
+            <a href="/" class="font-swanky text-xl sm:text-2xl md:text-3xl text-amber-800 hover:text-amber-900 transition-colors">
+                P2's Spice Company
+            </a>
+
+            <!-- Always Horizontal - Scales Down -->
+            <div class="flex items-center space-x-2 sm:space-x-4 md:space-x-6">
+                <!-- Store Link - Always Visible -->
+                <a href="/store/" class="text-sm sm:text-base md:text-lg font-semibold text-amber-800 hover:text-amber-900 transition-colors whitespace-nowrap">
+                    Store
+                </a>
+
+                <!-- Auth - Compact -->
+                {% if user.is_authenticated %}
+                    <span class="hidden sm:inline text-xs md:text-sm text-gray-600">Hi {{ user.get_username }}!</span>
+                    <a href="{% url 'account_logout' %}" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-all whitespace-nowrap">
+                        Log Out
+                    </a>
+                {% else %}
+                    <a href="{% url 'account_login' %}?next=/" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-all whitespace-nowrap">
+                        Log In
+                    </a>
+                {% endif %}
+
+                <!-- Cart Icon - Always Visible -->
+                <a href="/store/basket/" class="p-1.5 sm:p-2 md:p-3 bg-amber-100 hover:bg-amber-200 rounded-lg md:rounded-xl transition-all group">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-amber-700 group-hover:text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 7.5A2 2 0 007.4 21h9.2a2 2 0 001.9-1.5L21 13M4.4 3L5 3m0 0h5"></path>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <!-- Compact Footer -->
+    <footer class="bg-gradient-to-r from-amber-800 to-orange-800 text-white py-8 md:py-12 mt-24">
+        <div class="container mx-auto px-4 sm:px-6 text-center">
+            <p class="text-sm md:text-lg mb-4">&copy; 2025 P2's Spice Company. Made with ❤️ and Django.</p>
+            <div class="flex flex-wrap justify-center gap-4 md:gap-6 text-sm md:text-base">
+                <a href="/store/" class="hover:text-amber-200 transition-colors">Store</a>
+                <a href="/store/accounts/" class="hover:text-amber-200 transition-colors">Dashboard</a>
+            </div>
         </div>
-        {% block content %}{% endblock %}
-        <footer>
-            Made with Django
-        </footer>
-    </body>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
 </html>
